@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Belize PFP Leadership Mockup Dashboard</title>
+<style>
+:root{
+  --navy:#082b52; --navy2:#0b3f6f; --teal:#007c89; --green:#2f7d32; --amber:#d89b00; --red:#c7382f;
+  --lime:#8dc63f; --bg:#f3f7fa; --card:#fff; --ink:#10243f; --muted:#657589; --line:#dbe6ef;
+  --shadow:0 9px 26px rgba(8,43,82,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.app-header{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(135deg,var(--navy),var(--teal));
+  color:white;padding:18px 28px 14px;border-bottom:7px solid var(--lime);
+  box-shadow:0 8px 22px rgba(8,43,82,.2)
+}
+.header-row{display:flex;justify-content:space-between;gap:22px;align-items:flex-start;max-width:1780px;margin:auto}
+h1{margin:0 0 5px;font-size:28px;letter-spacing:.1px}
+.subtitle{opacity:.92;max-width:1160px;line-height:1.35;font-size:14px}
+.prototype{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;white-space:nowrap}
+.shell{max-width:1780px;margin:auto;padding:18px 24px 34px}
+.main-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px;position:sticky;top:105px;z-index:40;background:rgba(243,247,250,.96);padding:10px 0 12px;backdrop-filter: blur(6px)}
+.main-tab{
+  display:flex;align-items:center;text-align:left;gap:10px;min-height:62px;
+  background:white;border:1px solid var(--line);border-radius:16px;padding:10px 11px;
+  cursor:pointer;box-shadow:0 3px 10px rgba(8,43,82,.06);color:var(--navy);
+  transition:.15s ease all;font-family:Arial,Helvetica,sans-serif;
+}
+.main-tab:hover{transform:translateY(-1px);border-color:var(--teal);box-shadow:0 6px 18px rgba(8,43,82,.10)}
+.main-tab b{display:block;font-size:13px;line-height:1.05}
+.main-tab em{display:block;font-style:normal;color:var(--muted);font-size:11px;line-height:1.2;margin-top:3px}
+.tab-num{width:28px;height:28px;border-radius:999px;background:#e8f6f7;color:var(--teal);display:grid;place-items:center;font-weight:900;font-size:13px;flex:0 0 auto}
+.main-tab.active{background:var(--navy);color:white;border-color:var(--navy);box-shadow:0 8px 20px rgba(8,43,82,.18)}
+.main-tab.active em{color:rgba(255,255,255,.78)}
+.main-tab.active .tab-num{background:white;color:var(--navy)}
+.main-panel.hidden{display:none}
+.main-panel{display:block}
+.content{min-height:70vh}
+
+/* Shared normalized dashboard styling */
+.grid{display:grid;gap:16px} .grid4,.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))} .grid3,.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))} .grid2,.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.pillar-card{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);overflow:hidden}
+.card h2,.card h3{margin:0 0 14px;color:var(--navy)} .card h3{text-transform:uppercase;letter-spacing:.05em;font-size:14px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px;gap:12px} .section h2{margin:0;color:var(--navy);font-size:23px}
+.note,.sub,.chart-note,.subtitle2{font-size:12px;color:var(--muted);line-height:1.45}
+.kpi,.tile{display:flex;gap:14px;align-items:center;min-height:96px} 
+.icon{width:54px;height:54px;border-radius:17px;background:var(--teal);display:grid;place-items:center;color:white;font-size:27px;flex:0 0 auto}
+.label{font-size:12px;color:var(--muted);font-weight:800;text-transform:uppercase} .value{font-size:31px;color:var(--navy);font-weight:900;margin:4px 0}
+.status,.mini-badge,.pill,.button,.confidence,.decision-pill{display:inline-block;padding:5px 10px;border-radius:999px;color:white;font-size:12px;font-weight:800;white-space:nowrap}
+.green,.g{background:var(--green)} .amber,.y{background:var(--amber)} .red,.r{background:var(--red)} .teal,.b{background:var(--teal)} .gray{background:var(--muted)} .outline{background:white;color:var(--navy);border:1px solid var(--line)}
+.progress,.commit-bar,.track{height:12px;background:#e9eef3;border-radius:999px;overflow:hidden} .progress div,.commit-bar div,.fill{height:100%;border-radius:999px}
+.exec-table,.data-table,.kpi-table{width:100%;border-collapse:collapse;font-size:12px;color:#445} 
+.exec-table th,.exec-table td,.data-table th,.data-table td,.kpi-table th,.kpi-table td{padding:8px;border-top:1px solid #edf2f6;text-align:left;vertical-align:top}
+.data-table th:not(:first-child),.data-table td:not(:first-child){text-align:right} 
+.exec-table th,.data-table th,.kpi-table th{color:var(--navy);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:900}
+.callout,.big-callout{background:linear-gradient(135deg,#e8f6f7,#fff);border:1px solid #cfe7ec;border-radius:20px;padding:20px} 
+.callout h2,.big-callout h2{font-size:26px;margin:0 0 8px;color:var(--navy)} .callout p,.big-callout p{margin:0;color:var(--muted);line-height:1.55}
+.legend-dot,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.gauge-wrap,.map-wrap,.pillar-hero{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.recommendation,.decision-box,.hero-score,.result-box,.preview,.slider-mock,.document-card,.risk-box,.mini,.month,.step,.chain-step{border:1px solid var(--line);border-radius:16px;padding:14px;background:white}
+.recommendation{background:linear-gradient(135deg,#fff8e1,#fff);border-color:#f0d894}
+.workflow,.evidence-chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.calendar,.mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.audit-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr;gap:2px}
+.heatmap{display:grid;grid-template-columns:1.1fr repeat(7,1fr);gap:2px;font-size:11px}
+.hm-head,.hm-label,.hm-cell,.audit-head,.audit-cell{padding:8px;border-radius:8px;background:white;border:1px solid #edf2f6}
+.hm-head,.audit-head{font-weight:900;color:var(--navy);text-align:center;text-transform:uppercase;font-size:11px}
+.hm-label{font-weight:800;color:var(--navy)} .hm-cell{text-align:center;color:white;font-weight:800} .hm-green{background:var(--green)} .hm-amber{background:var(--amber)} .hm-red{background:var(--red)}
+.assurance-card,.report-card,.scenario-card,.chart-card{min-height:0}
+.card-head,.assurance-top,.report-top,.scenario-top,.pillar-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pillar-score,.big,.num{color:var(--navy);font-size:32px;font-weight:900}
+.hero-score .big{font-size:58px;line-height:1}
+.metric-row,.commitment,.preview-row{display:grid;grid-template-columns:1.2fr 64px 1fr;gap:10px;align-items:center;border-top:1px solid #edf2f6;padding:9px 0}
+.preview-row{grid-template-columns:1fr auto}
+.metric-row:first-of-type,.commitment:first-child,.preview-row:first-of-type{border-top:0}
+svg{max-width:100%;height:auto}
+
+/* Nested tabs inside each imported section */
+.card.tabs input{display:none}
+.card.tabs label{display:inline-flex;align-items:center;gap:7px;background:white;border:1px solid var(--line);border-radius:999px;padding:9px 13px;font-weight:800;color:var(--navy);cursor:pointer;margin:0 6px 12px 0;font-size:13px}
+.card.tabs .tabcontent{display:none;border-top:1px solid #edf2f6;padding-top:16px}
+.card.tabs input:checked+label{background:var(--navy);color:white}
+/* namespaced nested tab selectors */
+.card.tabs #s1_tab0:checked~.tabcontent0,.card.tabs #s1_tab1:checked~.tabcontent1,.card.tabs #s1_tab2:checked~.tabcontent2,.card.tabs #s1_tab3:checked~.tabcontent3,.card.tabs #s1_tab4:checked~.tabcontent4,.card.tabs #s1_tab5:checked~.tabcontent5,.card.tabs #s1_tab6:checked~.tabcontent6,
+.card.tabs #s2_tab0:checked~.tabcontent0,.card.tabs #s2_tab1:checked~.tabcontent1,.card.tabs #s2_tab2:checked~.tabcontent2,.card.tabs #s2_tab3:checked~.tabcontent3,.card.tabs #s2_tab4:checked~.tabcontent4,.card.tabs #s2_tab5:checked~.tabcontent5,.card.tabs #s2_tab6:checked~.tabcontent6,
+.card.tabs #s3_tab0:checked~.tabcontent0,.card.tabs #s3_tab1:checked~.tabcontent1,.card.tabs #s3_tab2:checked~.tabcontent2,.card.tabs #s3_tab3:checked~.tabcontent3,.card.tabs #s3_tab4:checked~.tabcontent4,.card.tabs #s3_tab5:checked~.tabcontent5,.card.tabs #s3_tab6:checked~.tabcontent6,
+.card.tabs #s4_tab0:checked~.tabcontent0,.card.tabs #s4_tab1:checked~.tabcontent1,.card.tabs #s4_tab2:checked~.tabcontent2,.card.tabs #s4_tab3:checked~.tabcontent3,.card.tabs #s4_tab4:checked~.tabcontent4,.card.tabs #s4_tab5:checked~.tabcontent5,.card.tabs #s4_tab6:checked~.tabcontent6,
+.card.tabs #s5_tab0:checked~.tabcontent0,.card.tabs #s5_tab1:checked~.tabcontent1,.card.tabs #s5_tab2:checked~.tabcontent2,.card.tabs #s5_tab3:checked~.tabcontent3,.card.tabs #s5_tab4:checked~.tabcontent4,.card.tabs #s5_tab5:checked~.tabcontent5,.card.tabs #s5_tab6:checked~.tabcontent6{display:block}
+
+footer{background:white;border-top:1px solid var(--line);color:var(--muted);padding:14px 32px;font-size:12px;margin-top:18px}
+@media(max-width:1280px){
+  .main-tabs{grid-template-columns:repeat(3,1fr);top:100px}
+  .grid4,.grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .grid4,.grid-4,.grid3,.grid-3,.grid2,.grid-2,.gauge-wrap,.map-wrap,.pillar-hero,.mini-grid,.workflow,.calendar,.evidence-chain,.audit-grid,.risk-grid,.heatmap{grid-template-columns:1fr!important}
+  .main-tabs{grid-template-columns:1fr;position:relative;top:auto}
+  .header-row{flex-direction:column}
+  .metric-row,.commitment{grid-template-columns:1fr}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-row">
+    <div>
+      <h1>Belize PFP Leadership Mockup Dashboard</h1>
+      <div class="subtitle">A single, cleaner 6-tab prototype for SVP/Oceans leadership and donors: executive decisions, KPI pillars, scientific analytics, scenarios, verification, and automated reporting.</div>
+    </div>
+    <div class="prototype">Leadership mockup • all tabs tested</div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="main-tabs" aria-label="Dashboard sections">
+    
+      <button class="main-tab active" type="button" data-target="panel0">
+        <span class="tab-num">1</span>
+        <span><b>Executive</b><em>Strategic decision landing page</em></span>
+      </button>
+    
+      <button class="main-tab" type="button" data-target="panel1">
+        <span class="tab-num">2</span>
+        <span><b>Pillars</b><em>Seven KPI performance areas</em></span>
+      </button>
+    
+      <button class="main-tab" type="button" data-target="panel2">
+        <span class="tab-num">3</span>
+        <span><b>Science</b><em>Fisheries, enforcement, ecology trends</em></span>
+      </button>
+    
+      <button class="main-tab" type="button" data-target="panel3">
+        <span class="tab-num">4</span>
+        <span><b>Scenarios</b><em>Decision pathways and assumptions</em></span>
+      </button>
+    
+      <button class="main-tab" type="button" data-target="panel4">
+        <span class="tab-num">5</span>
+        <span><b>Verification</b><em>Evidence, auditability, confidence</em></span>
+      </button>
+    
+      <button class="main-tab" type="button" data-target="panel5">
+        <span class="tab-num">6</span>
+        <span><b>Reporting</b><em>Automated outputs and exports</em></span>
+      </button>
+    
+  </nav>
+  <div class="content">
+    <section id="panel0" class="main-panel">
+  <section class="grid grid-4">
+    <div class="card kpi">
+      <div class="icon">🎯</div>
+      <div>
+        <div class="label">Overall Performance</div>
+        <div class="value">72%</div>
+        <div class="note">Moderate performance across seven pillars</div>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="icon">🟡</div>
+      <div>
+        <div class="label">Funding Recommendation</div>
+        <div class="value">HOLD</div>
+        <div class="note">Continue funding with corrective actions</div>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="icon">🌊</div>
+      <div>
+        <div class="label">NTZ Readiness</div>
+        <div class="value">68%</div>
+        <div class="note">Not yet ready for next coral reef NTZ phase</div>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="icon">🔎</div>
+      <div>
+        <div class="label">Verification Coverage</div>
+        <div class="value">81%</div>
+        <div class="note">Share of KPIs with verifier and method defined</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section">
+    <h2>Executive Decision Engine</h2>
+    <span class="note">What should leadership do now?</span>
+  </div>
+
+  <section class="grid grid-2">
+    <div class="card">
+      <h2>Decision Gauge: Readiness for Future Coral Reef NTZ Expansion</h2>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 520 250" width="100%" height="250" role="img" aria-label="NTZ readiness gauge">
+          <path d="M 90 185 A 170 170 0 0 1 190 60" fill="none" stroke="#c7382f" stroke-width="30" stroke-linecap="round"/>
+          <path d="M 190 60 A 170 170 0 0 1 330 60" fill="none" stroke="#d89b00" stroke-width="30" stroke-linecap="round"/>
+          <path d="M 330 60 A 170 170 0 0 1 430 185" fill="none" stroke="#2f7d32" stroke-width="30" stroke-linecap="round"/>
+          <line x1="260" y1="185" x2="337" y2="82" stroke="#062b55" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="260" cy="185" r="11" fill="#062b55"/>
+          <text x="260" y="130" text-anchor="middle" font-size="38" font-weight="900" fill="#062b55">68%</text>
+          <text x="260" y="156" text-anchor="middle" font-size="14" fill="#627386">NTZ readiness</text>
+          <text x="90" y="226" text-anchor="middle" font-size="12" font-weight="800" fill="#c7382f">REASSESS</text>
+          <text x="260" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#d89b00">HOLD</text>
+          <text x="430" y="226" text-anchor="middle" font-size="12" font-weight="800" fill="#2f7d32">GO</text>
+        </svg>
+        <div class="recommendation">
+          <h2>HOLD</h2>
+          <span class="status amber">Continue funding + corrective action</span>
+          <p>
+            Belize is making progress, but the enabling conditions for additional coral reef NTZ expansion are not yet independently verified. Continue investment while prioritizing enforcement, verified pressure reduction, and fisher benefit delivery.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Decision Rules</h2>
+      <div class="decision-rule">
+        <span class="status green">High ≥85%</span>
+        <strong>Proceed</strong>
+        <p>Continue donor investment and initiate science-based review for the next coral reef NTZ phase.</p>
+      </div>
+      <div class="decision-rule">
+        <span class="status amber">Moderate 70–84%</span>
+        <strong>Continue + Correct</strong>
+        <p>Continue implementation, strengthen weak areas, and reassess after 12–18 months.</p>
+      </div>
+      <div class="decision-rule">
+        <span class="status red">Low &lt;70%</span>
+        <strong>Pause Expansion</strong>
+        <p>Pause additional NTZ expansion and prioritize governance, enforcement, fisheries reform, and fisher benefits.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section">
+    <h2>Donor Scorecard by Performance Pillar</h2>
+    <span class="note">Traffic-light dashboard for CEO/SVP/Program Committee</span>
+  </div>
+
+  <section class="grid grid-4">
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Fisheries Reform</div><div class="pillar-score">76%</div></div><span class="status amber">Watch</span></div>
+      <div class="progress"><div class="amber" style="width:76%"></div></div>
+      <p>License cap and science systems are moving, but public reporting and data transparency must be locked in.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Fishing Pressure</div><div class="pillar-score">64%</div></div><span class="status amber">Watch</span></div>
+      <div class="progress"><div class="amber" style="width:64%"></div></div>
+      <p>Reduction trajectory is promising but license and trap reductions are not yet verified.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Enforcement</div><div class="pillar-score">58%</div></div><span class="status red">At Risk</span></div>
+      <div class="progress"><div class="red" style="width:58%"></div></div>
+      <p>Largest constraint. Patrols, prosecutions, and compliance remain below readiness threshold.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Governance</div><div class="pillar-score">70%</div></div><span class="status amber">Watch</span></div>
+      <div class="progress"><div class="amber" style="width:70%"></div></div>
+      <p>Managed Access reactivation and Fisheries Department reform need acceleration.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Fisher Benefits</div><div class="pillar-score">74%</div></div><span class="status amber">Watch</span></div>
+      <div class="progress"><div class="amber" style="width:74%"></div></div>
+      <p>Benefit programs are credible but must be funded and disbursing before new restrictions.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Ecological Response</div><div class="pillar-score">62%</div></div><span class="status amber">Watch</span></div>
+      <div class="progress"><div class="amber" style="width:62%"></div></div>
+      <p>Early trends are plausible, but ecological recovery will lag fisheries and enforcement reforms.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Climate Resilience</div><div class="pillar-score">82%</div></div><span class="status green">On Track</span></div>
+      <div class="progress"><div class="green" style="width:82%"></div></div>
+      <p>Climate monitoring and adaptation planning are strong; management triggers still need formalization.</p>
+    </div>
+    <div class="pillar-card pillar">
+      <div class="pillar-top"><div><div class="pillar-name">Independent Verification</div><div class="pillar-score">81%</div></div><span class="status green">Strong</span></div>
+      <div class="progress"><div class="green" style="width:81%"></div></div>
+      <p>Most core KPIs have clear verification pathways; social and compliance verification need more detail.</p>
+    </div>
+  </section>
+
+  <div class="section">
+    <h2>Executive Assurance View</h2>
+    <span class="note">What leadership should remember</span>
+  </div>
+
+  <section class="grid grid-2">
+    <div class="card">
+      <h2>Belize Implementation Map</h2>
+      <div class="map-wrap">
+        <svg viewBox="0 0 260 390" style="width:100%;max-height:340px" role="img" aria-label="Schematic Belize map">
+          <rect width="260" height="390" fill="#e8f4fb" rx="16"/>
+          <path d="M72 18 C92 50 86 88 100 128 C120 184 112 226 128 280 C137 312 130 350 146 376 L66 376 C50 330 56 278 48 230 C38 168 42 118 35 70 C32 42 45 20 72 18Z" fill="#d9ead3" stroke="#9abd8a"/>
+          <path d="M112 45 C145 74 159 120 162 170 C166 220 152 280 183 338" fill="none" stroke="#7bc0e6" stroke-width="18" opacity=".7"/>
+          <path d="M137 70 C182 112 206 170 212 236 C216 280 205 320 230 362" fill="none" stroke="#f0a31a" stroke-width="5" opacity=".9"/>
+          <circle cx="72" cy="72" r="7" fill="#007c89"/>
+          <circle cx="90" cy="92" r="7" fill="#007c89"/>
+          <circle cx="118" cy="138" r="7" fill="#2f7d32"/>
+          <circle cx="112" cy="190" r="7" fill="#d89b00"/>
+          <circle cx="128" cy="238" r="7" fill="#2f7d32"/>
+          <circle cx="116" cy="292" r="7" fill="#c7382f"/>
+          <circle cx="142" cy="332" r="7" fill="#007c89"/>
+          <text x="58" y="210" font-size="18" fill="#607386" font-weight="900">BELIZE</text>
+        </svg>
+        <div class="note">
+          <p><span class="dot" style="background:#2f7d32"></span>High readiness zones</p>
+          <p><span class="dot" style="background:#d89b00"></span>Implementation gaps remain</p>
+          <p><span class="dot" style="background:#c7382f"></span>Priority support needed</p>
+          <p><span class="dot" style="background:#007c89"></span>Monitoring / landing-site hubs</p>
+          <p>Next build: replace schematic with GIS layers for MPAs, coral reef NTZs, landing sites, VMS coverage, patrol zones, and fisher communities.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Top Corrective Actions</h2>
+      <table class="exec-table">
+        <thead><tr><th>Priority</th><th>Action</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td><span class="status red">1</span></td><td>Strengthen enforcement capacity</td><td>Compliance is the largest constraint on conservation credibility.</td></tr>
+          <tr><td><span class="status amber">2</span></td><td>Verify license and effort reductions</td><td>Future NTZ readiness depends on measurable pressure reduction.</td></tr>
+          <tr><td><span class="status amber">3</span></td><td>Launch fisher retirement and benefits</td><td>Social legitimacy is required before any new restrictions.</td></tr>
+          <tr><td><span class="status green">4</span></td><td>Publish annual fisheries status report</td><td>Transparency builds donor and fisher confidence.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="section">
+    <h2>Executive Recommendation</h2>
+  </div>
+
+  <section class="callout">
+    <h2>Continue investment. Do not trigger additional coral reef NTZ expansion yet.</h2>
+    <p>
+      The current scorecard indicates meaningful progress on fisheries reform, science, climate monitoring, and fisher benefits. However, enforcement, verified fishing pressure reduction, and fisher benefit delivery are not yet strong enough to justify the next phase of coral reef NTZ expansion. The recommended pathway is to continue funding with targeted corrective actions and reassess readiness after independent verification.
+    </p>
+  </section>
+</section><section id="panel1" class="main-panel hidden">
+
+<section class="grid grid4">
+  <div class="card kpi"><div class="icon">📊</div><div><div class="label">Pillars tracked</div><div class="value">7</div><div class="note">Core assurance areas</div></div></div>
+  <div class="card kpi"><div class="icon">✅</div><div><div class="label">KPIs tracked</div><div class="value">53</div><div class="note">Across reform, enforcement, ecology, and social outcomes</div></div></div>
+  <div class="card kpi"><div class="icon">🔎</div><div><div class="label">Verification defined</div><div class="value">81%</div><div class="note">Mock coverage of verifier/method</div></div></div>
+  <div class="card kpi"><div class="icon">🟡</div><div><div class="label">Overall status</div><div class="value">WATCH</div><div class="note">Continue + corrective action</div></div></div>
+</section>
+
+<div class="section"><h2>Pillar Readiness Heatmap</h2><span class="note">Leadership view: where performance is strong, weak, or unverified</span></div>
+<section class="card">
+  <div class="heatmap">
+    <div class="hm-head">Pillar</div><div class="hm-head">Target</div><div class="hm-head">Trend</div><div class="hm-head">Verifier</div><div class="hm-head">Confidence</div><div class="hm-head">Risk</div><div class="hm-head">Decision</div><div class="hm-head">Readiness</div>
+    <div class="hm-label">Fisheries Reform</div><div class="hm-cell hm-amber">76%</div><div class="hm-cell hm-green">↑</div><div class="hm-cell hm-green">Yes</div><div class="hm-cell hm-green">High</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-amber">Watch</div><div class="hm-cell hm-amber">Moderate</div>
+    <div class="hm-label">Fishing Pressure</div><div class="hm-cell hm-amber">64%</div><div class="hm-cell hm-amber">↘</div><div class="hm-cell hm-amber">Partial</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-red">High</div><div class="hm-cell hm-amber">Correct</div><div class="hm-cell hm-amber">Moderate</div>
+    <div class="hm-label">Enforcement</div><div class="hm-cell hm-red">58%</div><div class="hm-cell hm-amber">↑</div><div class="hm-cell hm-green">Yes</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-red">High</div><div class="hm-cell hm-red">Priority</div><div class="hm-cell hm-red">Low</div>
+    <div class="hm-label">Governance</div><div class="hm-cell hm-amber">70%</div><div class="hm-cell hm-amber">↑</div><div class="hm-cell hm-amber">Partial</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-amber">Correct</div><div class="hm-cell hm-amber">Moderate</div>
+    <div class="hm-label">Fisher Benefits</div><div class="hm-cell hm-amber">74%</div><div class="hm-cell hm-green">↑</div><div class="hm-cell hm-amber">Partial</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-amber">Scale</div><div class="hm-cell hm-amber">Moderate</div>
+    <div class="hm-label">Ecological Response</div><div class="hm-cell hm-amber">62%</div><div class="hm-cell hm-amber">Lagged</div><div class="hm-cell hm-green">Yes</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-red">Climate</div><div class="hm-cell hm-amber">Monitor</div><div class="hm-cell hm-amber">Early</div>
+    <div class="hm-label">Climate Resilience</div><div class="hm-cell hm-green">82%</div><div class="hm-cell hm-green">↑</div><div class="hm-cell hm-green">Yes</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-amber">Med</div><div class="hm-cell hm-green">Continue</div><div class="hm-cell hm-green">Strong</div>
+  </div>
+</section>
+
+<div class="section"><h2>Seven Performance Pillars</h2><span class="note">Click tabs to review KPIs, targets, verification, and adaptive triggers</span></div>
+
+<section class="card tabs">
+  <input type="radio" name="s1_tabs" id="s1_tab0" checked><label for="s1_tab0">🎣 Fisheries Reform</label>
+  <input type="radio" name="s1_tabs" id="s1_tab1"><label for="s1_tab1">🦞 Fishing Pressure</label>
+  <input type="radio" name="s1_tabs" id="s1_tab2"><label for="s1_tab2">🛡 Enforcement</label>
+  <input type="radio" name="s1_tabs" id="s1_tab3"><label for="s1_tab3">🏛 Governance</label>
+  <input type="radio" name="s1_tabs" id="s1_tab4"><label for="s1_tab4">🤝 Fisher Benefits</label>
+  <input type="radio" name="s1_tabs" id="s1_tab5"><label for="s1_tab5">🌊 Ecological Response</label>
+  <input type="radio" name="s1_tabs" id="s1_tab6"><label for="s1_tab6">🔥 Climate Resilience</label>
+
+  <div class="tabcontent tabcontent0">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">76%</div><span class="status amber">Watch</span><p>Fisheries reform is the foundation for pressure reduction. Core policy commitments are plausible, but public reporting, electronic data systems, and harvest strategies need to be operational before future conservation expansion is considered.</p></div>
+      <div><h2>Fisheries Reform KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>Commercial license cap established</td><td>100%</td><td><span class="status amber">In progress</span></td><td>License database audit</td><td><span class="confidence vh">Very high</span></td></tr>
+      <tr><td>No increase above cap</td><td>Maintained annually</td><td><span class="status amber">Pending baseline</span></td><td>Annual registry audit</td><td><span class="confidence vh">Very high</span></td></tr>
+      <tr><td>Management plans operational</td><td>100%</td><td><span class="status amber">Drafting</span></td><td>Technical review</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Biennial stock assessments</td><td>100%</td><td><span class="status green">On track</span></td><td>External peer review</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Annual State of Fisheries Report</td><td>Every year</td><td><span class="status amber">Needed</span></td><td>Public release</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Dynamic harvest strategy</td><td>Lobster + conch adopted</td><td><span class="status amber">Design</span></td><td>Science review</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Catch reporting compliance</td><td>&gt;90% fishers</td><td><span class="status amber">Scaling</span></td><td>Landing records</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Electronic fisheries system</td><td>National rollout</td><td><span class="status amber">In progress</span></td><td>System audit</td><td><span class="confidence high">High</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="mini-grid"><div class="mini"><strong>Decision relevance</strong><p>Required before any evidence-based decision on NTZ expansion.</p></div><div class="mini"><strong>Adaptive trigger</strong><p>If reporting compliance remains below 80%, delay harvest strategy decisions and invest in landing-site data systems.</p></div><div class="mini"><strong>SVP question answered</strong><p>Can we trust fisheries decisions are science-based and transparent?</p></div></div>
+  </div>
+
+  <div class="tabcontent tabcontent1">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">64%</div><span class="status amber">Watch</span><p>Fishing pressure is declining in the mock scenario, but key reductions are not yet verified. This is one of the most important pillars for future coral reef NTZ readiness.</p></div>
+      <div><h2>Fishing Pressure KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>Commercial licenses reduced</td><td>10–20%</td><td><span class="status red">Not verified</span></td><td>License registry audit</td><td><span class="confidence vh">Very high</span></td></tr>
+      <tr><td>COVID tour guide licenses retired</td><td>&gt;80%</td><td><span class="status amber">Policy needed</span></td><td>Licensing database</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Inactive licenses removed</td><td>100%</td><td><span class="status amber">In progress</span></td><td>Registry audit</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Lobster TAC established</td><td>100%</td><td><span class="status amber">Design</span></td><td>Regulatory review</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Lobster traps reduced</td><td>20–30%</td><td><span class="status red">Design needed</span></td><td>Field audits</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Illegal fishing incidents</td><td>↓40–50%</td><td><span class="status amber">Trend improving</span></td><td>Enforcement database</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>CPUE</td><td>Stable/increasing</td><td><span class="status green">Positive</span></td><td>Landing records</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Effort aligned with science</td><td>Demonstrated</td><td><span class="status amber">Pending</span></td><td>Independent assessment</td><td><span class="confidence med">Medium</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="mini-grid"><div class="mini"><strong>Decision relevance</strong><p>Without verified pressure reduction, NTZ expansion is politically and biologically fragile.</p></div><div class="mini"><strong>Adaptive trigger</strong><p>If fishing effort is not declining by Year 2, strengthen license reform and gear reduction before new restrictions.</p></div><div class="mini"><strong>Donor assurance</strong><p>This pillar demonstrates whether investment is changing behavior, not just creating plans.</p></div></div>
+  </div>
+
+  <div class="tabcontent tabcontent2">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">58%</div><span class="status red">At risk</span><p>Enforcement is the largest implementation risk. Conservation outcomes depend on compliance; poorly enforced reserves perform poorly and well-enforced management systems outperform paper commitments.</p></div>
+      <div><h2>Enforcement KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>National Enforcement Strategy</td><td>Implemented</td><td><span class="status amber">In progress</span></td><td>Independent review</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Patrol effort</td><td>&gt;50% increase</td><td><span class="status amber">Near target</span></td><td>GPS patrol logs</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>High-risk areas patrolled</td><td>&gt;90%</td><td><span class="status red">Gap</span></td><td>Patrol database</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>VMS / drones / tech</td><td>Operational</td><td><span class="status amber">Scaling</span></td><td>Technology audit</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Landing-site network</td><td>National</td><td><span class="status red">Behind</span></td><td>Site verification</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Prosecutions/convictions</td><td>Increasing</td><td><span class="status amber">Unclear</span></td><td>Court records</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>License revocation mechanism</td><td>Operational</td><td><span class="status red">Needed</span></td><td>Administrative review</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Compliance in MPAs/NTZs</td><td>&gt;85–90%</td><td><span class="status amber">Below threshold</span></td><td>Independent surveys</td><td><span class="confidence med">Medium</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="callout"><strong>Management implication:</strong><p>If enforcement remains below readiness threshold, the recommended action is to increase enforcement investment and delay additional NTZ expansion. Expanding spatial restrictions when compliance capacity is weak is likely to generate conflict and weak ecological returns.</p></div>
+  </div>
+
+  <div class="tabcontent tabcontent3">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">70%</div><span class="status amber">Watch</span><p>Governance is improving but remains a core credibility issue. Managed Access committees, fisher representation, and institutional reform are essential for durable implementation.</p></div>
+      <div><h2>Governance KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>Fisheries Department reform</td><td>&gt;75% recommendations</td><td><span class="status amber">In progress</span></td><td>Institutional assessment</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Managed Access Committees</td><td>&gt;90% active</td><td><span class="status amber">Reactivation</span></td><td>Meeting records</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Committee meetings</td><td>≥4 annually</td><td><span class="status amber">Pending</span></td><td>Minutes</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Fisheries advisory process</td><td>Operational</td><td><span class="status amber">Partial</span></td><td>Governance review</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>National Fisheries Network engagement</td><td>Active</td><td><span class="status amber">Needs clarity</span></td><td>Participation records</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Stakeholder confidence</td><td>Increasing</td><td><span class="status amber">Survey needed</span></td><td>Independent surveys</td><td><span class="confidence med">Medium</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="mini-grid"><div class="mini"><strong>Decision relevance</strong><p>Governance legitimacy determines whether fishers comply with reforms.</p></div><div class="mini"><strong>Adaptive trigger</strong><p>If stakeholder confidence does not improve, pause new restrictions and strengthen participatory governance.</p></div><div class="mini"><strong>Leadership lens</strong><p>This is where political durability is measured.</p></div></div>
+  </div>
+
+  <div class="tabcontent tabcontent4">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">74%</div><span class="status amber">Watch</span><p>Fisher benefits are the social license for reform. Direct support, retirement, and transition benefits must be operational before new restrictions are enforced.</p></div>
+      <div><h2>Fisher Benefits KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>Retirement program</td><td>Operational</td><td><span class="status red">Design needed</span></td><td>Program audit</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Retirement participation</td><td>Target achieved</td><td><span class="status amber">Pending</span></td><td>Administrative records</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Livelihood transition grants</td><td>&gt;90% delivered</td><td><span class="status amber">In progress</span></td><td>Financial audit</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Alternative livelihoods</td><td>National rollout</td><td><span class="status amber">Pilot</span></td><td>Program evaluation</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Household income maintained</td><td>&gt;80%</td><td><span class="status amber">Survey needed</span></td><td>Household surveys</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Satisfaction with compensation</td><td>&gt;75%</td><td><span class="status amber">Survey needed</span></td><td>Social surveys</td><td><span class="confidence med">Medium</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="callout"><strong>Safeguards implication:</strong><p>Benefit delivery should be a precondition for any new restrictions affecting fishers. Otherwise the PFP risks implementation resistance and social safeguard exposure.</p></div>
+  </div>
+
+  <div class="tabcontent tabcontent5">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">62%</div><span class="status amber">Early signal</span><p>Ecological response is a lagging indicator. By Year 2–3, leadership should expect directional evidence, not full ecosystem recovery.</p></div>
+      <div><h2>Ecological Response KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>Lobster abundance</td><td>Stable/increasing</td><td><span class="status amber">Monitor</span></td><td>Underwater surveys</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Conch abundance</td><td>Stable/increasing</td><td><span class="status amber">Monitor</span></td><td>Scientific monitoring</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Mean lobster/conch size</td><td>Stable/increasing</td><td><span class="status amber">Monitor</span></td><td>Fishery-independent surveys</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Commercial reef fish biomass</td><td>Stable/increasing</td><td><span class="status amber">Monitor</span></td><td>Reef surveys</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Herbivorous fish biomass</td><td>Stable/increasing</td><td><span class="status amber">Monitor</span></td><td>Reef surveys</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Live coral cover</td><td>Stable/improving</td><td><span class="status amber">Climate risk</span></td><td>HRI / independent monitoring</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Macroalgae cover</td><td>Stable/declining</td><td><span class="status amber">Monitor</span></td><td>Reef monitoring</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Mangrove/seagrass condition</td><td>Stable</td><td><span class="status green">Trackable</span></td><td>Remote sensing + surveys</td><td><span class="confidence high">High</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="mini-grid"><div class="mini"><strong>Decision relevance</strong><p>Do not overinterpret early ecological signals; use them with leading indicators.</p></div><div class="mini"><strong>Adaptive trigger</strong><p>If ecological indicators decline despite reduced effort, review harvest rules and climate impacts.</p></div><div class="mini"><strong>Donor message</strong><p>Early recovery is expected to be directional, not complete.</p></div></div>
+  </div>
+
+  <div class="tabcontent tabcontent6">
+    <div class="pillar-hero">
+      <div class="hero-score"><div class="label">Pillar score</div><div class="big">82%</div><span class="status green">On track</span><p>Climate resilience must be built into stock assessments, MPA planning, coral monitoring, and management triggers because Belize cannot be managed as if the future will look like the past.</p></div>
+      <div><h2>Climate Resilience KPIs</h2>
+      <table class="kpi-table"><thead><tr><th>Indicator</th><th>Year 2–3 target</th><th>Status</th><th>Verification</th><th>Confidence</th></tr></thead><tbody>
+      <tr><td>Climate in stock assessments</td><td>Yes</td><td><span class="status green">On track</span></td><td>Scientific review</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Coral bleaching monitoring</td><td>Operational</td><td><span class="status green">On track</span></td><td>Monitoring program</td><td><span class="confidence high">High</span></td></tr>
+      <tr><td>Climate adaptation in management plans</td><td>Yes</td><td><span class="status amber">Needs triggers</span></td><td>Independent review</td><td><span class="confidence med">Medium</span></td></tr>
+      <tr><td>Annual climate risk assessment</td><td>Completed</td><td><span class="status amber">Pending</span></td><td>External technical review</td><td><span class="confidence med">Medium</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="callout"><strong>Climate decision rule:</strong><p>If severe bleaching, hurricane impacts, or sea-level risks materially change habitat conditions, reassess spatial priorities and management measures before proceeding with new conservation designations.</p></div>
+  </div>
+</section>
+
+<div class="section"><h2>Executive Interpretation</h2></div>
+<section class="card">
+  <h2>What Section 2 tells leadership</h2>
+  <p class="note" style="font-size:14px">The seven-pillar view shows that the Belize PFP pathway is strongest where it has clear science and climate monitoring, moderately strong on fisheries reform and fisher benefits, and weakest on enforcement and verified pressure reduction. For decision-making, this means continued funding is defensible, but additional coral reef NTZ expansion should remain conditional on independently verified progress in enforcement, fishing pressure reduction, governance, and fisher benefit delivery.</p>
+</section>
+
+</section><section id="panel2" class="main-panel hidden">
+<section class="grid grid4">
+  <div class="card kpi"><div class="icon">📈</div><div><div class="label">Scientific signal</div><div class="value">Mixed</div><div class="note">Management improving; enforcement still limiting</div></div></div>
+  <div class="card kpi"><div class="icon">🦞</div><div><div class="label">Fisheries trajectory</div><div class="value">↑</div><div class="note">CPUE and biomass trend positive in mock data</div></div></div>
+  <div class="card kpi"><div class="icon">🛡️</div><div><div class="label">Compliance threshold</div><div class="value">85%</div><div class="note">Trigger for NTZ readiness</div></div></div>
+  <div class="card kpi"><div class="icon">🔥</div><div><div class="label">Climate risk</div><div class="value">High</div><div class="note">Bleaching and storms require adaptive triggers</div></div></div>
+</section>
+
+<div class="section"><h2>Core Trend Analytics</h2><span class="note">Mock data visible below each SVG chart; replace with verified annual monitoring data</span></div>
+<section class="grid grid3">
+
+<div class="card chart-card">
+  <div class="card-head"><h3>License Numbers</h3><span class="mini-badge">Pressure indicator</span></div>
+  <svg viewBox="0 0 560 250" width="100%" height="250">
+    <rect width="560" height="250" fill="#fff"/>
+    <line x1="58" y1="35" x2="536" y2="35" stroke="#e8eef4"/><line x1="58" y1="85" x2="536" y2="85" stroke="#e8eef4"/><line x1="58" y1="135" x2="536" y2="135" stroke="#e8eef4"/><line x1="58" y1="185" x2="536" y2="185" stroke="#e8eef4"/>
+    <text x="49" y="39" text-anchor="end" font-size="11" fill="#657589">3700</text><text x="49" y="89" text-anchor="end" font-size="11" fill="#657589">3500</text><text x="49" y="139" text-anchor="end" font-size="11" fill="#657589">3300</text><text x="49" y="189" text-anchor="end" font-size="11" fill="#657589">3100</text>
+    <polyline points="58,50 177,65 297,98 416,130 536,166" fill="none" stroke="#c7382f" stroke-width="3.2" stroke-linecap="round"/>
+    <polyline points="58,145 177,145 297,145 416,145 536,145" fill="none" stroke="#657589" stroke-width="3.2" stroke-dasharray="6 5"/>
+    <circle cx="58" cy="50" r="5" fill="#c7382f"/><circle cx="177" cy="65" r="5" fill="#c7382f"/><circle cx="297" cy="98" r="5" fill="#c7382f"/><circle cx="416" cy="130" r="5" fill="#c7382f"/><circle cx="536" cy="166" r="5" fill="#c7382f"/>
+    <text x="58" y="230" text-anchor="middle" font-size="11" fill="#657589">2026</text><text x="177" y="230" text-anchor="middle" font-size="11" fill="#657589">2027</text><text x="297" y="230" text-anchor="middle" font-size="11" fill="#657589">2028</text><text x="416" y="230" text-anchor="middle" font-size="11" fill="#657589">2029</text><text x="536" y="230" text-anchor="middle" font-size="11" fill="#657589">2030</text>
+    <circle cx="58" cy="13" r="5" fill="#c7382f"/><text x="68" y="17" font-size="11" fill="#657589">Active licenses</text><circle cx="180" cy="13" r="5" fill="#657589"/><text x="190" y="17" font-size="11" fill="#657589">Year 3 target</text>
+  </svg>
+  <p class="note">Leadership interpretation: licenses decline toward the target, but reductions must be verified through registry audits.</p>
+  <table class="data-table"><tr><th>Mock data</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td><span class="legend-dot" style="background:#c7382f"></span>Active licenses</td><td>3640</td><td>3580</td><td>3450</td><td>3325</td><td>3180</td></tr><tr><td><span class="legend-dot" style="background:#657589"></span>Target</td><td>3250</td><td>3250</td><td>3250</td><td>3250</td><td>3250</td></tr></table>
+</div>
+
+<div class="card chart-card">
+  <div class="card-head"><h3>Fishing Effort</h3><span class="mini-badge">Pressure indicator</span></div>
+  <svg viewBox="0 0 560 250" width="100%" height="250">
+    <rect width="560" height="250" fill="#fff"/><line x1="58" y1="35" x2="536" y2="35" stroke="#e8eef4"/><line x1="58" y1="85" x2="536" y2="85" stroke="#e8eef4"/><line x1="58" y1="135" x2="536" y2="135" stroke="#e8eef4"/><line x1="58" y1="185" x2="536" y2="185" stroke="#e8eef4"/>
+    <polyline points="58,45 177,66 297,92 416,129 536,155" fill="none" stroke="#d89b00" stroke-width="3.2"/><polyline points="58,45 177,76 297,108 416,139 536,170" fill="none" stroke="#2f7d32" stroke-width="3.2" stroke-dasharray="6 5"/>
+    <circle cx="58" cy="45" r="5" fill="#d89b00"/><circle cx="177" cy="66" r="5" fill="#d89b00"/><circle cx="297" cy="92" r="5" fill="#d89b00"/><circle cx="416" cy="129" r="5" fill="#d89b00"/><circle cx="536" cy="155" r="5" fill="#d89b00"/>
+    <text x="58" y="230" text-anchor="middle" font-size="11" fill="#657589">2026</text><text x="177" y="230" text-anchor="middle" font-size="11" fill="#657589">2027</text><text x="297" y="230" text-anchor="middle" font-size="11" fill="#657589">2028</text><text x="416" y="230" text-anchor="middle" font-size="11" fill="#657589">2029</text><text x="536" y="230" text-anchor="middle" font-size="11" fill="#657589">2030</text>
+    <circle cx="58" cy="13" r="5" fill="#d89b00"/><text x="68" y="17" font-size="11" fill="#657589">Actual effort</text><circle cx="170" cy="13" r="5" fill="#2f7d32"/><text x="180" y="17" font-size="11" fill="#657589">Target path</text>
+  </svg>
+  <p class="note">Leadership interpretation: pressure is moving in the right direction but not yet enough to trigger expansion.</p>
+  <table class="data-table"><tr><th>Mock data</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td><span class="legend-dot" style="background:#d89b00"></span>Effort index</td><td>100</td><td>96</td><td>91</td><td>84</td><td>79</td></tr><tr><td><span class="legend-dot" style="background:#2f7d32"></span>Target path</td><td>100</td><td>94</td><td>88</td><td>82</td><td>76</td></tr></table>
+</div>
+
+<div class="card chart-card">
+  <div class="card-head"><h3>CPUE</h3><span class="mini-badge">Early response</span></div>
+  <svg viewBox="0 0 560 250" width="100%" height="250">
+    <rect width="560" height="250" fill="#fff"/><line x1="58" y1="35" x2="536" y2="35" stroke="#e8eef4"/><line x1="58" y1="85" x2="536" y2="85" stroke="#e8eef4"/><line x1="58" y1="135" x2="536" y2="135" stroke="#e8eef4"/><line x1="58" y1="185" x2="536" y2="185" stroke="#e8eef4"/>
+    <polyline points="58,180 177,165 297,130 416,88 536,35" fill="none" stroke="#2f7d32" stroke-width="3.2"/><polyline points="58,180 177,158 297,130 416,102 536,74" fill="none" stroke="#657589" stroke-width="3.2" stroke-dasharray="6 5"/>
+    <circle cx="58" cy="180" r="5" fill="#2f7d32"/><circle cx="177" cy="165" r="5" fill="#2f7d32"/><circle cx="297" cy="130" r="5" fill="#2f7d32"/><circle cx="416" cy="88" r="5" fill="#2f7d32"/><circle cx="536" cy="35" r="5" fill="#2f7d32"/>
+    <text x="58" y="230" text-anchor="middle" font-size="11" fill="#657589">2026</text><text x="177" y="230" text-anchor="middle" font-size="11" fill="#657589">2027</text><text x="297" y="230" text-anchor="middle" font-size="11" fill="#657589">2028</text><text x="416" y="230" text-anchor="middle" font-size="11" fill="#657589">2029</text><text x="536" y="230" text-anchor="middle" font-size="11" fill="#657589">2030</text>
+    <circle cx="58" cy="13" r="5" fill="#2f7d32"/><text x="68" y="17" font-size="11" fill="#657589">CPUE index</text><circle cx="162" cy="13" r="5" fill="#657589"/><text x="172" y="17" font-size="11" fill="#657589">Target path</text>
+  </svg>
+  <p class="note">Leadership interpretation: CPUE improves, but attribution requires effort and reporting verification.</p>
+  <table class="data-table"><tr><th>Mock data</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td><span class="legend-dot" style="background:#2f7d32"></span>CPUE index</td><td>100</td><td>102</td><td>107</td><td>113</td><td>121</td></tr><tr><td><span class="legend-dot" style="background:#657589"></span>Target</td><td>100</td><td>103</td><td>107</td><td>111</td><td>115</td></tr></table>
+</div>
+
+<div class="card chart-card">
+  <div class="card-head"><h3>Patrol Hours</h3><span class="mini-badge">Enforcement</span></div>
+  <svg viewBox="0 0 560 250" width="100%" height="250">
+    <rect width="560" height="250" fill="#fff"/><line x1="58" y1="35" x2="536" y2="35" stroke="#e8eef4"/><line x1="58" y1="85" x2="536" y2="85" stroke="#e8eef4"/><line x1="58" y1="135" x2="536" y2="135" stroke="#e8eef4"/><line x1="58" y1="185" x2="536" y2="185" stroke="#e8eef4"/>
+    <polyline points="58,180 177,145 297,105 416,68 536,35" fill="none" stroke="#007c89" stroke-width="3.2"/><polyline points="58,180 177,150 297,120 416,90 536,60" fill="none" stroke="#657589" stroke-width="3.2" stroke-dasharray="6 5"/>
+    <circle cx="58" cy="180" r="5" fill="#007c89"/><circle cx="177" cy="145" r="5" fill="#007c89"/><circle cx="297" cy="105" r="5" fill="#007c89"/><circle cx="416" cy="68" r="5" fill="#007c89"/><circle cx="536" cy="35" r="5" fill="#007c89"/>
+    <text x="58" y="230" text-anchor="middle" font-size="11" fill="#657589">2026</text><text x="177" y="230" text-anchor="middle" font-size="11" fill="#657589">2027</text><text x="297" y="230" text-anchor="middle" font-size="11" fill="#657589">2028</text><text x="416" y="230" text-anchor="middle" font-size="11" fill="#657589">2029</text><text x="536" y="230" text-anchor="middle" font-size="11" fill="#657589">2030</text>
+    <circle cx="58" cy="13" r="5" fill="#007c89"/><text x="68" y="17" font-size="11" fill="#657589">Patrol hours</text><circle cx="166" cy="13" r="5" fill="#657589"/><text x="176" y="17" font-size="11" fill="#657589">Target path</text>
+  </svg>
+  <p class="note">Leadership interpretation: patrol hours meet the target trajectory, but compliance and prosecutions must also improve.</p>
+  <table class="data-table"><tr><th>Mock data</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td><span class="legend-dot" style="background:#007c89"></span>Patrol index</td><td>100</td><td>118</td><td>138</td><td>158</td><td>176</td></tr><tr><td><span class="legend-dot" style="background:#657589"></span>Target</td><td>100</td><td>115</td><td>130</td><td>145</td><td>160</td></tr></table>
+</div>
+
+<div class="card chart-card">
+  <div class="card-head"><h3>Compliance Rate</h3><span class="mini-badge">NTZ trigger</span></div>
+  <svg viewBox="0 0 560 250" width="100%" height="250">
+    <rect width="560" height="250" fill="#fff"/><line x1="58" y1="35" x2="536" y2="35" stroke="#e8eef4"/><line x1="58" y1="85" x2="536" y2="85" stroke="#e8eef4"/><line x1="58" y1="135" x2="536" y2="135" stroke="#e8eef4"/><line x1="58" y1="185" x2="536" y2="185" stroke="#e8eef4"/>
+    <polyline points="58,185 177,155 297,120 416,88 536,58" fill="none" stroke="#2f7d32" stroke-width="3.2"/><polyline points="58,82 177,82 297,82 416,82 536,82" fill="none" stroke="#657589" stroke-width="3.2" stroke-dasharray="6 5"/>
+    <circle cx="58" cy="185" r="5" fill="#2f7d32"/><circle cx="177" cy="155" r="5" fill="#2f7d32"/><circle cx="297" cy="120" r="5" fill="#2f7d32"/><circle cx="416" cy="88" r="5" fill="#2f7d32"/><circle cx="536" cy="58" r="5" fill="#2f7d32"/>
+    <text x="58" y="230" text-anchor="middle" font-size="11" fill="#657589">2026</text><text x="177" y="230" text-anchor="middle" font-size="11" fill="#657589">2027</text><text x="297" y="230" text-anchor="middle" font-size="11" fill="#657589">2028</text><text x="416" y="230" text-anchor="middle" font-size="11" fill="#657589">2029</text><text x="536" y="230" text-anchor="middle" font-size="11" fill="#657589">2030</text>
+    <circle cx="58" cy="13" r="5" fill="#2f7d32"/><text x="68" y="17" font-size="11" fill="#657589">Compliance</text><circle cx="162" cy="13" r="5" fill="#657589"/><text x="172" y="17" font-size="11" fill="#657589">85% threshold</text>
+  </svg>
+  <p class="note">Leadership interpretation: compliance crosses the NTZ-readiness threshold late; Year 2–3 may still require corrective action.</p>
+  <table class="data-table"><tr><th>Mock data</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td><span class="legend-dot" style="background:#2f7d32"></span>Compliance</td><td>62</td><td>69</td><td>77</td><td>84</td><td>90</td></tr><tr><td><span class="legend-dot" style="background:#657589"></span>Threshold</td><td>85</td><td>85</td><td>85</td><td>85</td><td>85</td></tr></table>
+</div>
+
+<div class="card chart-card">
+  <div class="card-head"><h3>Biomass & Coral</h3><span class="mini-badge">Lagged response</span></div>
+  <svg viewBox="0 0 560 250" width="100%" height="250">
+    <rect width="560" height="250" fill="#fff"/><line x1="58" y1="35" x2="536" y2="35" stroke="#e8eef4"/><line x1="58" y1="85" x2="536" y2="85" stroke="#e8eef4"/><line x1="58" y1="135" x2="536" y2="135" stroke="#e8eef4"/><line x1="58" y1="185" x2="536" y2="185" stroke="#e8eef4"/>
+    <polyline points="58,180 177,160 297,130 416,82 536,35" fill="none" stroke="#2f7d32" stroke-width="3.2"/><polyline points="58,180 177,192 297,168 416,140 536,112" fill="none" stroke="#007c89" stroke-width="3.2"/>
+    <circle cx="58" cy="180" r="5" fill="#2f7d32"/><circle cx="177" cy="160" r="5" fill="#2f7d32"/><circle cx="297" cy="130" r="5" fill="#2f7d32"/><circle cx="416" cy="82" r="5" fill="#2f7d32"/><circle cx="536" cy="35" r="5" fill="#2f7d32"/>
+    <circle cx="58" cy="180" r="5" fill="#007c89"/><circle cx="177" cy="192" r="5" fill="#007c89"/><circle cx="297" cy="168" r="5" fill="#007c89"/><circle cx="416" cy="140" r="5" fill="#007c89"/><circle cx="536" cy="112" r="5" fill="#007c89"/>
+    <text x="58" y="230" text-anchor="middle" font-size="11" fill="#657589">2026</text><text x="177" y="230" text-anchor="middle" font-size="11" fill="#657589">2027</text><text x="297" y="230" text-anchor="middle" font-size="11" fill="#657589">2028</text><text x="416" y="230" text-anchor="middle" font-size="11" fill="#657589">2029</text><text x="536" y="230" text-anchor="middle" font-size="11" fill="#657589">2030</text>
+    <circle cx="58" cy="13" r="5" fill="#2f7d32"/><text x="68" y="17" font-size="11" fill="#657589">Biomass</text><circle cx="140" cy="13" r="5" fill="#007c89"/><text x="150" y="17" font-size="11" fill="#657589">Coral condition</text>
+  </svg>
+  <p class="note">Leadership interpretation: biomass improves faster than coral condition; climate stress may mask management gains.</p>
+  <table class="data-table"><tr><th>Mock data</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr><tr><td><span class="legend-dot" style="background:#2f7d32"></span>Biomass</td><td>100</td><td>103</td><td>108</td><td>116</td><td>124</td></tr><tr><td><span class="legend-dot" style="background:#007c89"></span>Coral condition</td><td>100</td><td>98</td><td>101</td><td>105</td><td>110</td></tr></table>
+</div>
+
+</section>
+
+<div class="section"><h2>Scientific Interpretation Tabs</h2><span class="note">How leadership should interpret these trends</span></div>
+<section class="card tabs">
+  <input type="radio" name="s2_tabs" id="s2_tab0" checked><label for="s2_tab0">🦞 Fisheries</label>
+  <input type="radio" name="s2_tabs" id="s2_tab1"><label for="s2_tab1">🛡 Enforcement</label>
+  <input type="radio" name="s2_tabs" id="s2_tab2"><label for="s2_tab2">🌊 Ecology</label>
+  <input type="radio" name="s2_tabs" id="s2_tab3"><label for="s2_tab3">🔥 Climate</label>
+
+  <div class="tabcontent tabcontent0">
+    <div class="risk-grid">
+      <div class="risk-box"><strong>Signal</strong><p>Licenses and fishing effort trend down while CPUE trends up. This is directionally consistent with reduced pressure.</p></div>
+      <div class="risk-box"><strong>Caution</strong><p>CPUE can increase for reasons unrelated to biomass, including targeting behavior, reporting changes, market shifts, or weather.</p></div>
+      <div class="risk-box"><strong>Required verification</strong><p>License registry audit, gear/trap audits, electronic landing records, and independent stock assessments.</p></div>
+      <div class="risk-box"><strong>Decision implication</strong><p>Good fisheries trajectory supports continued funding, but not NTZ expansion without verified enforcement and fisher benefits.</p></div>
+    </div>
+  </div>
+
+  <div class="tabcontent tabcontent1">
+    <div class="risk-grid">
+      <div class="risk-box"><strong>Signal</strong><p>Patrol hours increase and compliance improves toward the 85% threshold.</p></div>
+      <div class="risk-box"><strong>Caution</strong><p>Patrol hours are an input, not an outcome. The true outcome is reduced illegal fishing and sustained compliance.</p></div>
+      <div class="risk-box"><strong>Required verification</strong><p>GPS patrol logs, VMS data, violation records, prosecution outcomes, and independent compliance surveys.</p></div>
+      <div class="risk-box"><strong>Decision implication</strong><p>Enforcement remains the highest-leverage investment and the main bottleneck for future NTZ readiness.</p></div>
+    </div>
+  </div>
+
+  <div class="tabcontent tabcontent2">
+    <div class="risk-grid">
+      <div class="risk-box"><strong>Signal</strong><p>Biomass improves over time while coral condition shows slower recovery.</p></div>
+      <div class="risk-box"><strong>Caution</strong><p>Ecological response is lagged. A Year 2–3 review should focus on trend direction and enabling conditions, not full recovery.</p></div>
+      <div class="risk-box"><strong>Required verification</strong><p>Underwater fish surveys, HRI reef monitoring, conch/lobster surveys, mangrove and seagrass condition assessments.</p></div>
+      <div class="risk-box"><strong>Decision implication</strong><p>Ecological trends can support adaptive management but should not be the only trigger for funding or NTZ decisions.</p></div>
+    </div>
+  </div>
+
+  <div class="tabcontent tabcontent3">
+    <div class="risk-grid">
+      <div class="risk-box"><strong>Signal</strong><p>Climate risk remains high due to bleaching, storms, sea-level rise, and possible shifts in fisheries productivity.</p></div>
+      <div class="risk-box"><strong>Caution</strong><p>Climate shocks may reduce coral condition even when management is improving.</p></div>
+      <div class="risk-box"><strong>Required verification</strong><p>Bleaching monitoring, heat stress alerts, storm damage assessments, mangrove migration analysis, climate-informed stock assessments.</p></div>
+      <div class="risk-box"><strong>Decision implication</strong><p>Future spatial protection should remain adaptive and climate-informed, not fixed to today’s habitat patterns alone.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="section"><h2>Executive Science Bottom Line</h2></div>
+<section class="callout">
+  <h2>Science supports continued investment, but not automatic NTZ expansion yet.</h2>
+  <p>The mock analytics show the right direction of travel: reduced effort, improving CPUE, increasing patrols, improving compliance, and early ecological response. But for leadership and donors, the key issue is verification and attribution. Additional coral reef NTZ expansion should be considered only after pressure reduction, enforcement, fisher benefits, and governance improvements are independently verified.</p>
+</section>
+
+</section><section id="panel3" class="main-panel hidden">
+<section class="grid grid4">
+  <div class="card kpi"><div class="icon">🧭</div><div><div class="label">Base-case recommendation</div><div class="value">HOLD</div><div class="note">Continue funding + corrective action</div></div></div>
+  <div class="card kpi"><div class="icon">🌊</div><div><div class="label">Base NTZ readiness</div><div class="value">68%</div><div class="note">Below expansion threshold</div></div></div>
+  <div class="card kpi"><div class="icon">🟢</div><div><div class="label">Best tested scenario</div><div class="value">87%</div><div class="note">License reduction + enforcement package</div></div></div>
+  <div class="card kpi"><div class="icon">🔥</div><div><div class="label">Climate shock scenario</div><div class="value">61%</div><div class="note">NTZ readiness drops under bleaching/storm stress</div></div></div>
+</section>
+
+<div class="section"><h2>Scenario Comparison</h2><span class="note">Illustrative model outputs using mock assumptions</span></div>
+
+<section class="grid grid3">
+  <div class="card scenario-card">
+    <div class="scenario-top"><div><div class="scenario-title">Base Case</div><div class="scenario-sub">Current reform package continues; enforcement improves gradually.</div></div><span class="status amber">HOLD</span></div>
+    <div class="metric-row"><b>Overall score</b><span>72%</span><div class="progress"><div class="amber" style="width:72%"></div></div></div>
+    <div class="metric-row"><b>NTZ readiness</b><span>68%</span><div class="progress"><div class="amber" style="width:68%"></div></div></div>
+    <div class="metric-row"><b>Fisher support</b><span>74%</span><div class="progress"><div class="amber" style="width:74%"></div></div></div>
+    <p class="note">Strategic logic: progress is real, but enabling conditions remain incomplete.</p>
+  </div>
+
+  <div class="card scenario-card">
+    <div class="scenario-top"><div><div class="scenario-title">Enforcement Acceleration</div><div class="scenario-sub">Patrol effort increases 50%; VMS, landing sites, and prosecution follow-through improve.</div></div><span class="status amber">CONTINUE</span></div>
+    <div class="metric-row"><b>Overall score</b><span>78%</span><div class="progress"><div class="amber" style="width:78%"></div></div></div>
+    <div class="metric-row"><b>NTZ readiness</b><span>76%</span><div class="progress"><div class="amber" style="width:76%"></div></div></div>
+    <div class="metric-row"><b>Compliance</b><span>84%</span><div class="progress"><div class="amber" style="width:84%"></div></div></div>
+    <p class="note">Strategic logic: compliance approaches threshold, but fisher benefits and pressure reduction still need verification.</p>
+  </div>
+
+  <div class="card scenario-card">
+    <div class="scenario-top"><div><div class="scenario-title">License Reduction</div><div class="scenario-sub">15% commercial license reduction through retirement, attrition, and inactive license removal.</div></div><span class="status amber">CONTINUE</span></div>
+    <div class="metric-row"><b>Overall score</b><span>81%</span><div class="progress"><div class="amber" style="width:81%"></div></div></div>
+    <div class="metric-row"><b>NTZ readiness</b><span>79%</span><div class="progress"><div class="amber" style="width:79%"></div></div></div>
+    <div class="metric-row"><b>Pressure reduction</b><span>82%</span><div class="progress"><div class="green" style="width:82%"></div></div></div>
+    <p class="note">Strategic logic: reduced pressure improves fisheries outlook, but enforcement remains limiting.</p>
+  </div>
+
+  <div class="card scenario-card">
+    <div class="scenario-top"><div><div class="scenario-title">Integrated Acceleration</div><div class="scenario-sub">15% license reduction + 50% patrol increase + fisher benefit scale-up.</div></div><span class="status green">GO REVIEW</span></div>
+    <div class="metric-row"><b>Overall score</b><span>87%</span><div class="progress"><div class="green" style="width:87%"></div></div></div>
+    <div class="metric-row"><b>NTZ readiness</b><span>86%</span><div class="progress"><div class="green" style="width:86%"></div></div></div>
+    <div class="metric-row"><b>Political durability</b><span>83%</span><div class="progress"><div class="green" style="width:83%"></div></div></div>
+    <p class="note">Strategic logic: this is the first scenario that approaches conditions for a science-based spatial review.</p>
+  </div>
+
+  <div class="card scenario-card">
+    <div class="scenario-top"><div><div class="scenario-title">Delayed Benefits</div><div class="scenario-sub">Fisher support and retirement packages are delayed while restrictions advance.</div></div><span class="status red">REASSESS</span></div>
+    <div class="metric-row"><b>Overall score</b><span>63%</span><div class="progress"><div class="red" style="width:63%"></div></div></div>
+    <div class="metric-row"><b>NTZ readiness</b><span>55%</span><div class="progress"><div class="red" style="width:55%"></div></div></div>
+    <div class="metric-row"><b>Social risk</b><span>High</span><div class="progress"><div class="red" style="width:85%"></div></div></div>
+    <p class="note">Strategic logic: moving restrictions ahead of benefits increases safeguards and compliance risk.</p>
+  </div>
+
+  <div class="card scenario-card">
+    <div class="scenario-top"><div><div class="scenario-title">Climate Shock</div><div class="scenario-sub">Severe bleaching or hurricane year reduces coral condition and disrupts fisheries.</div></div><span class="status red">REASSESS</span></div>
+    <div class="metric-row"><b>Overall score</b><span>69%</span><div class="progress"><div class="red" style="width:69%"></div></div></div>
+    <div class="metric-row"><b>NTZ readiness</b><span>61%</span><div class="progress"><div class="red" style="width:61%"></div></div></div>
+    <div class="metric-row"><b>Climate risk</b><span>High</span><div class="progress"><div class="red" style="width:90%"></div></div></div>
+    <p class="note">Strategic logic: climate impacts can mask management gains and require adaptive spatial review.</p>
+  </div>
+</section>
+
+<div class="section"><h2>Mock Scenario Controls</h2><span class="note">Static prototype showing how live sliders would work in production</span></div>
+<section class="grid grid3">
+  <div class="slider-mock">
+    <h3>License Reduction</h3>
+    <div class="note">Assumption: 15% reduction by Year 3</div>
+    <div class="track"><div class="fill green" style="width:60%"></div><div class="knob" style="left:58%"></div></div>
+    <div class="result-box"><strong>+9 pts</strong><p>Estimated improvement in pressure reduction score.</p></div>
+  </div>
+  <div class="slider-mock">
+    <h3>Patrol Increase</h3>
+    <div class="note">Assumption: +50% patrol effort</div>
+    <div class="track"><div class="fill teal" style="width:70%"></div><div class="knob" style="left:68%"></div></div>
+    <div class="result-box"><strong>+8 pts</strong><p>Estimated improvement in compliance and enforcement score.</p></div>
+  </div>
+  <div class="slider-mock">
+    <h3>Fisher Benefit Delivery</h3>
+    <div class="note">Assumption: 90% planned benefits delivered</div>
+    <div class="track"><div class="fill green" style="width:80%"></div><div class="knob" style="left:78%"></div></div>
+    <div class="result-box"><strong>+6 pts</strong><p>Estimated improvement in social legitimacy and implementation durability.</p></div>
+  </div>
+</section>
+
+<div class="section"><h2>Scenario Decision Matrix</h2><span class="note">How leadership should interpret each scenario</span></div>
+<section class="card">
+  <table class="exec-table">
+    <thead><tr><th>Scenario</th><th>Overall score</th><th>NTZ readiness</th><th>Funding action</th><th>NTZ action</th><th>Management action</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Base Case</strong></td><td>72%</td><td>68%</td><td><span class="decision-pill amber">Continue</span></td><td>Do not expand</td><td>Correct enforcement and verification gaps</td></tr>
+      <tr><td><strong>Enforcement Acceleration</strong></td><td>78%</td><td>76%</td><td><span class="decision-pill amber">Continue</span></td><td>Prepare review</td><td>Scale compliance monitoring and prosecutions</td></tr>
+      <tr><td><strong>License Reduction</strong></td><td>81%</td><td>79%</td><td><span class="decision-pill amber">Continue</span></td><td>Prepare review</td><td>Verify registry and gear reductions</td></tr>
+      <tr><td><strong>Integrated Acceleration</strong></td><td>87%</td><td>86%</td><td><span class="decision-pill green">Release</span></td><td>Consider next phase review</td><td>Launch science-based spatial review</td></tr>
+      <tr><td><strong>Delayed Benefits</strong></td><td>63%</td><td>55%</td><td><span class="decision-pill red">Corrective action</span></td><td>Do not expand</td><td>Prioritize fisher support before new restrictions</td></tr>
+      <tr><td><strong>Climate Shock</strong></td><td>69%</td><td>61%</td><td><span class="decision-pill red">Reassess</span></td><td>Do not expand</td><td>Trigger climate adaptation review</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="section"><h2>Scenario Interpretation Tabs</h2><span class="note">The leadership narrative behind the numbers</span></div>
+<section class="card tabs">
+  <input type="radio" name="s3_tabs" id="s3_tab0" checked><label for="s3_tab0">🧭 Base Case</label>
+  <input type="radio" name="s3_tabs" id="s3_tab1"><label for="s3_tab1">🛡 Enforcement</label>
+  <input type="radio" name="s3_tabs" id="s3_tab2"><label for="s3_tab2">🟢 Integrated</label>
+  <input type="radio" name="s3_tabs" id="s3_tab3"><label for="s3_tab3">🔥 Climate</label>
+
+  <div class="tabcontent tabcontent0">
+    <div class="callout"><h2>Base case: good enough to continue, not good enough to expand</h2><p>The base-case pathway supports continued donor investment because reforms are moving in the right direction. It does not yet justify additional coral reef NTZ expansion because the strongest enabling conditions—verified pressure reduction, credible enforcement, and fisher benefit delivery—remain incomplete.</p></div>
+  </div>
+  <div class="tabcontent tabcontent1">
+    <div class="callout"><h2>Enforcement is the highest-leverage investment</h2><p>Increasing patrols alone improves readiness, but the dashboard should track compliance outcomes, not just patrol inputs. In production, this section should connect patrol hours, VMS coverage, violations, prosecutions, and independent compliance surveys.</p></div>
+  </div>
+  <div class="tabcontent tabcontent2">
+    <div class="callout"><h2>Integrated acceleration is the first plausible GO pathway</h2><p>The only scenario that reaches a high-performance threshold combines fishing pressure reduction, stronger enforcement, and fisher benefit delivery. This reinforces the core PFP logic: future conservation expansion should be earned through demonstrated system performance.</p></div>
+  </div>
+  <div class="tabcontent tabcontent3">
+    <div class="callout"><h2>Climate shocks can change the decision even when management improves</h2><p>A bleaching or storm year can reduce ecological readiness and shift spatial priorities. The scenario explorer should therefore include climate stress as a decision variable, not just fisheries management performance.</p></div>
+  </div>
+</section>
+
+<div class="section"><h2>Executive Bottom Line</h2></div>
+<section class="callout">
+  <h2>The scenario explorer shows that NTZ readiness is not a single decision—it is a performance pathway.</h2>
+  <p>Leadership should not treat NTZ expansion as a penalty for poor performance. Poor performance should trigger corrective management. Additional coral reef NTZ expansion should only be considered under the integrated acceleration scenario, where fishing pressure, enforcement, governance, and fisher benefits are independently verified and trending strongly enough to make spatial protection credible and durable.</p>
+</section>
+</section><section id="panel4" class="main-panel hidden">
+<section class="grid grid4">
+  <div class="card kpi"><div class="icon">🔎</div><div><div class="label">Verification coverage</div><div class="value">81%</div><div class="note">KPIs with verifier and method defined</div></div></div>
+  <div class="card kpi"><div class="icon">📁</div><div><div class="label">Evidence streams</div><div class="value">12</div><div class="note">Primary datasets and reports</div></div></div>
+  <div class="card kpi"><div class="icon">✅</div><div><div class="label">High-confidence KPIs</div><div class="value">19</div><div class="note">Registry, patrol, finance, and survey data</div></div></div>
+  <div class="card kpi"><div class="icon">⚠️</div><div><div class="label">Verification gaps</div><div class="value">6</div><div class="note">Social outcomes, compliance, and attribution</div></div></div>
+</section>
+
+<div class="section"><h2>Evidence Chain for Leadership Decisions</h2><span class="note">How raw data becomes a funding or NTZ readiness recommendation</span></div>
+<section class="card">
+  <div class="evidence-chain">
+    <div class="chain-step"><div style="font-size:24px">📥</div><strong>Data Source</strong><p>Licenses, landings, patrol logs, surveys, reef monitoring</p></div>
+    <div class="arrow">→</div>
+    <div class="chain-step"><div style="font-size:24px">🔬</div><strong>Technical Review</strong><p>Methods, assumptions, QA/QC, bias checks</p></div>
+    <div class="arrow">→</div>
+    <div class="chain-step"><div style="font-size:24px">🔎</div><strong>Independent Verification</strong><p>Third-party audit, external science, social surveys</p></div>
+    <div class="arrow">→</div>
+    <div class="chain-step"><div style="font-size:24px">📊</div><strong>Score Update</strong><p>Traffic light, confidence rating, trend direction</p></div>
+    <div class="arrow">→</div>
+    <div class="chain-step"><div style="font-size:24px">🧭</div><strong>Decision</strong><p>Release funding, corrective action, or spatial review</p></div>
+  </div>
+</section>
+
+<div class="section"><h2>Verification Assurance by KPI Family</h2><span class="note">What SVPs and donors need to know before trusting the dashboard</span></div>
+<section class="grid grid3">
+  <div class="card assurance-card">
+    <div class="assurance-top"><div><div class="assurance-title">License & Effort</div><div class="assurance-meta">Commercial license cap, reductions, inactive licenses, trap reductions</div></div><span class="status green">Very high</span></div>
+    <div class="progress"><div class="green" style="width:92%"></div></div>
+    <p class="note">Strongest verification pathway: registry audit + gear/field checks. Main gap is linking registered effort to actual fishing behavior.</p>
+  </div>
+  <div class="card assurance-card">
+    <div class="assurance-top"><div><div class="assurance-title">Fisheries Science</div><div class="assurance-meta">Stock assessments, CPUE, harvest strategies, State of Fisheries Report</div></div><span class="status green">High</span></div>
+    <div class="progress"><div class="green" style="width:84%"></div></div>
+    <p class="note">Requires external peer review and public summaries. CPUE needs careful interpretation because it can shift with behavior and reporting.</p>
+  </div>
+  <div class="card assurance-card">
+    <div class="assurance-top"><div><div class="assurance-title">Enforcement</div><div class="assurance-meta">Patrol hours, VMS, prosecutions, compliance, landing sites</div></div><span class="status amber">Medium</span></div>
+    <div class="progress"><div class="amber" style="width:68%"></div></div>
+    <p class="note">Inputs are easy to verify; outcomes require independent compliance surveys and enforcement outcome tracking.</p>
+  </div>
+  <div class="card assurance-card">
+    <div class="assurance-top"><div><div class="assurance-title">Governance</div><div class="assurance-meta">Managed Access, FiD reform, advisory processes, stakeholder trust</div></div><span class="status amber">Medium</span></div>
+    <div class="progress"><div class="amber" style="width:70%"></div></div>
+    <p class="note">Meeting records are straightforward. Quality of participation and stakeholder confidence require independent surveys.</p>
+  </div>
+  <div class="card assurance-card">
+    <div class="assurance-top"><div><div class="assurance-title">Fisher Benefits</div><div class="assurance-meta">Retirement, transition grants, household income, satisfaction</div></div><span class="status amber">Medium</span></div>
+    <div class="progress"><div class="amber" style="width:64%"></div></div>
+    <p class="note">Financial disbursement is auditable. Livelihood impact and income maintenance require household-level evaluation.</p>
+  </div>
+  <div class="card assurance-card">
+    <div class="assurance-top"><div><div class="assurance-title">Ecology & Climate</div><div class="assurance-meta">Biomass, coral, seagrass, mangroves, bleaching, climate risk</div></div><span class="status green">High</span></div>
+    <div class="progress"><div class="green" style="width:82%"></div></div>
+    <p class="note">Strong monitoring potential, but attribution is harder because climate shocks can mask management gains.</p>
+  </div>
+</section>
+
+<div class="section"><h2>KPI Verification Registry</h2><span class="note">Click tabs to inspect evidence and confidence by pillar</span></div>
+<section class="card tabs">
+  <input type="radio" name="s4_tabs" id="s4_tab0" checked><label for="s4_tab0">🎣 Fisheries</label>
+  <input type="radio" name="s4_tabs" id="s4_tab1"><label for="s4_tab1">🛡 Enforcement</label>
+  <input type="radio" name="s4_tabs" id="s4_tab2"><label for="s4_tab2">🤝 Social</label>
+  <input type="radio" name="s4_tabs" id="s4_tab3"><label for="s4_tab3">🌊 Ecology</label>
+  <input type="radio" name="s4_tabs" id="s4_tab4"><label for="s4_tab4">📁 Evidence Library</label>
+
+  <div class="tabcontent tabcontent0">
+    <table class="exec-table">
+      <thead><tr><th>KPI</th><th>Evidence source</th><th>Verifier</th><th>Frequency</th><th>Confidence</th><th>Decision use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>License cap</strong></td><td>Fisheries licensing database</td><td>Third-party auditor</td><td>Annual</td><td><span class="pill green">Very high</span></td><td>Funding + pressure reduction</td></tr>
+        <tr><td><strong>License reduction</strong></td><td>Registry audit + attrition/retirement records</td><td>Independent auditor</td><td>Annual</td><td><span class="pill green">Very high</span></td><td>NTZ readiness</td></tr>
+        <tr><td><strong>Trap reduction</strong></td><td>Gear permits + field audits</td><td>Independent monitoring contractor</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Pressure reduction</td></tr>
+        <tr><td><strong>CPUE</strong></td><td>Landing data + electronic catch records</td><td>External fisheries scientist</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Early stock response</td></tr>
+        <tr><td><strong>Stock assessments</strong></td><td>Fisheries-dependent and independent data</td><td>External peer review panel</td><td>Biennial</td><td><span class="pill green">High</span></td><td>Harvest strategy</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent1">
+    <table class="exec-table">
+      <thead><tr><th>KPI</th><th>Evidence source</th><th>Verifier</th><th>Frequency</th><th>Confidence</th><th>Decision use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Patrol effort</strong></td><td>GPS logs + Coast Guard/Fisheries patrol records</td><td>Independent enforcement reviewer</td><td>Quarterly</td><td><span class="pill green">High</span></td><td>Funding release</td></tr>
+        <tr><td><strong>High-risk area coverage</strong></td><td>Patrol tracks over risk map</td><td>GIS/enforcement auditor</td><td>Quarterly</td><td><span class="pill green">High</span></td><td>Corrective action</td></tr>
+        <tr><td><strong>VMS / drone deployment</strong></td><td>System logs + device inventory</td><td>Technology auditor</td><td>Semiannual</td><td><span class="pill green">High</span></td><td>Implementation readiness</td></tr>
+        <tr><td><strong>Prosecutions/convictions</strong></td><td>Court and Fisheries enforcement records</td><td>Legal/institutional reviewer</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Compliance credibility</td></tr>
+        <tr><td><strong>Compliance rate</strong></td><td>Randomized compliance surveys + violation data</td><td>Independent survey team</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>NTZ readiness threshold</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent2">
+    <table class="exec-table">
+      <thead><tr><th>KPI</th><th>Evidence source</th><th>Verifier</th><th>Frequency</th><th>Confidence</th><th>Decision use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Retirement program</strong></td><td>Program records + payment files</td><td>Financial auditor</td><td>Annual</td><td><span class="pill green">High</span></td><td>Safeguards + pressure reduction</td></tr>
+        <tr><td><strong>Livelihood grants</strong></td><td>Disbursement records</td><td>Financial auditor</td><td>Annual</td><td><span class="pill green">High</span></td><td>Funding assurance</td></tr>
+        <tr><td><strong>Household income maintained</strong></td><td>Baseline + follow-up household surveys</td><td>Social science evaluator</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Social safeguards</td></tr>
+        <tr><td><strong>Fisher satisfaction</strong></td><td>Structured fisher survey</td><td>Independent evaluator</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Political durability</td></tr>
+        <tr><td><strong>Stakeholder confidence</strong></td><td>Perception survey + consultation records</td><td>Governance evaluator</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Governance legitimacy</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent3">
+    <table class="exec-table">
+      <thead><tr><th>KPI</th><th>Evidence source</th><th>Verifier</th><th>Frequency</th><th>Confidence</th><th>Decision use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Lobster / conch abundance</strong></td><td>Fishery-independent surveys + stock assessment</td><td>External science team</td><td>Biennial</td><td><span class="pill amber">Medium</span></td><td>Ecological response</td></tr>
+        <tr><td><strong>Reef fish biomass</strong></td><td>Underwater visual census / BRUVS</td><td>External reef science team</td><td>Biennial</td><td><span class="pill green">High</span></td><td>NTZ readiness evidence</td></tr>
+        <tr><td><strong>Coral cover / macroalgae</strong></td><td>Reef monitoring / HRI-style indicators</td><td>Independent reef monitoring partner</td><td>Annual/Biennial</td><td><span class="pill green">High</span></td><td>Climate and reef condition</td></tr>
+        <tr><td><strong>Mangrove condition</strong></td><td>Remote sensing + field checks</td><td>Remote sensing specialist</td><td>Annual</td><td><span class="pill green">High</span></td><td>Climate resilience</td></tr>
+        <tr><td><strong>Climate risk review</strong></td><td>Bleaching alerts, storm impacts, sea-level risk</td><td>External climate reviewer</td><td>Annual</td><td><span class="pill amber">Medium</span></td><td>Adaptive management trigger</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent4">
+    <div class="grid grid3">
+      <div class="document-card"><strong>Belize Fishers Audit</strong><p>Governance, transparency, fisheries reform, and fisher participation evidence.</p><span class="download">Attach report / summary</span></div>
+      <div class="document-card"><strong>Fisheries Stock Assessments</strong><p>Lobster, conch, and priority finfish status and harvest strategy evidence.</p><span class="download">Attach technical files</span></div>
+      <div class="document-card"><strong>Enforcement Records</strong><p>Patrol hours, VMS, violations, prosecutions, and compliance records.</p><span class="download">Attach audit files</span></div>
+      <div class="document-card"><strong>Healthy Reefs / Reef Monitoring</strong><p>Coral cover, reef fish biomass, macroalgae, and reef condition evidence.</p><span class="download">Attach reef reports</span></div>
+      <div class="document-card"><strong>Fisher Livelihood Surveys</strong><p>Retirement uptake, household income, benefits, and fisher satisfaction.</p><span class="download">Attach survey data</span></div>
+      <div class="document-card"><strong>Climate Risk Review</strong><p>Bleaching, storms, sea-level rise, mangrove shifts, and spatial adaptation triggers.</p><span class="download">Attach annual review</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="section"><h2>Verification Gap Audit</h2><span class="note">What still needs to be strengthened before a formal Year 2–3 decision gate</span></div>
+<section class="card">
+  <div class="audit-grid">
+    <div class="audit-head">Gap</div><div class="audit-head">Current risk</div><div class="audit-head">Fix required</div><div class="audit-head">Priority</div>
+    <div class="audit-cell"><b>Compliance attribution</b><br>Are violations declining because of enforcement or reporting?</div><div class="audit-cell">Medium-high</div><div class="audit-cell">Independent compliance surveys</div><div class="audit-cell"><span class="pill red">High</span></div>
+    <div class="audit-cell"><b>Fisher income impacts</b><br>Are benefits offsetting income loss?</div><div class="audit-cell">Medium</div><div class="audit-cell">Baseline/follow-up household surveys</div><div class="audit-cell"><span class="pill red">High</span></div>
+    <div class="audit-cell"><b>Actual fishing effort</b><br>Do registry reductions translate to effort reductions?</div><div class="audit-cell">Medium</div><div class="audit-cell">Gear audits + landing-site data</div><div class="audit-cell"><span class="pill amber">Medium</span></div>
+    <div class="audit-cell"><b>Climate attribution</b><br>Are ecological declines caused by management failure or climate shock?</div><div class="audit-cell">High</div><div class="audit-cell">Annual climate risk review</div><div class="audit-cell"><span class="pill red">High</span></div>
+  </div>
+</section>
+
+<div class="section"><h2>Executive Bottom Line</h2></div>
+<section class="callout">
+  <h2>The dashboard is only as credible as its verification system.</h2>
+  <p>For WWF leadership and donors, the key assurance question is not simply whether indicators improve, but whether those improvements are independently verified, attributable to the PFP, and robust enough to justify continued funding or future conservation expansion. The strongest verification pathways are license audits, financial audits, stock assessments, and reef monitoring. The most important gaps are compliance attribution, fisher household impacts, and climate-adjusted interpretation of ecological trends.</p>
+</section>
+
+</section><section id="panel5" class="main-panel hidden">
+<section class="grid grid4">
+  <div class="card kpi"><div class="icon">📤</div><div><div class="label">Export formats</div><div class="value">6</div><div class="note">PDF, PPTX, XLSX, CSV, JSON, evidence annex</div></div></div>
+  <div class="card kpi"><div class="icon">🕒</div><div><div class="label">Reporting cadence</div><div class="value">Q + A</div><div class="note">Quarterly dashboard + annual assurance report</div></div></div>
+  <div class="card kpi"><div class="icon">🔎</div><div><div class="label">Evidence attached</div><div class="value">81%</div><div class="note">KPIs with defined verification package</div></div></div>
+  <div class="card kpi"><div class="icon">🧭</div><div><div class="label">Decision memo</div><div class="value">Auto</div><div class="note">Go / Hold / Reassess narrative generated from scores</div></div></div>
+</section>
+
+<div class="section"><h2>Automated Reporting Workflow</h2><span class="note">One verified data pipeline, multiple leadership and donor outputs</span></div>
+<section class="card">
+  <div class="workflow">
+    <div class="step"><div class="emoji">📥</div><strong>1. Data Ingest</strong><p>Licenses, landings, patrol logs, surveys, reef data, climate alerts</p></div>
+    <div class="step"><div class="emoji">🔎</div><strong>2. Verification</strong><p>Audits, science review, social surveys, independent validation</p></div>
+    <div class="step"><div class="emoji">📊</div><strong>3. Scoring</strong><p>Pillar scores, traffic lights, confidence, risk, trend direction</p></div>
+    <div class="step"><div class="emoji">🧭</div><strong>4. Decision Logic</strong><p>Funding release, corrective action, NTZ readiness, scenario updates</p></div>
+    <div class="step"><div class="emoji">📤</div><strong>5. Exports</strong><p>CEO memo, donor scorecard, board deck, Excel, evidence annex</p></div>
+  </div>
+</section>
+
+<div class="section"><h2>Export Center</h2><span class="note">Static prototype buttons; production version would generate live files</span></div>
+<section class="grid grid3">
+  <div class="card report-card">
+    <div class="report-top"><div><div class="report-title">CEO / SVP Decision Memo</div><div class="report-meta">Two-page memo summarizing overall performance, recommendation, risks, and next decision gate.</div></div><span class="status amber">Hold</span></div>
+    <div><span class="button teal">Generate PDF</span><span class="button outline">Preview</span></div>
+    <div class="preview"><h4>Included sections</h4><div class="preview-row"><span>Executive recommendation</span><b>Yes</b></div><div class="preview-row"><span>Decision rationale</span><b>Yes</b></div><div class="preview-row"><span>Corrective actions</span><b>4</b></div></div>
+  </div>
+
+  <div class="card report-card">
+    <div class="report-top"><div><div class="report-title">Donor Scorecard</div><div class="report-meta">Pew / BEF / Oak-facing dashboard summary with progress, confidence, verification, and funding recommendation.</div></div><span class="status green">Ready</span></div>
+    <div><span class="button teal">Generate PDF</span><span class="button outline">Export PNG</span></div>
+    <div class="preview"><h4>Included sections</h4><div class="preview-row"><span>Pillar traffic lights</span><b>7</b></div><div class="preview-row"><span>Verification score</span><b>81%</b></div><div class="preview-row"><span>Scenario table</span><b>6</b></div></div>
+  </div>
+
+  <div class="card report-card">
+    <div class="report-top"><div><div class="report-title">Board PowerPoint Deck</div><div class="report-meta">Automatically generated 10–12 slide deck for WWF leadership, Program Committee, or donor briefings.</div></div><span class="status amber">Draft</span></div>
+    <div><span class="button teal">Generate PPTX</span><span class="button outline">Select slides</span></div>
+    <div class="preview"><h4>Slide pack</h4><div class="preview-row"><span>Executive dashboard</span><b>1</b></div><div class="preview-row"><span>Pillar slides</span><b>7</b></div><div class="preview-row"><span>Scenario + recommendation</span><b>2</b></div></div>
+  </div>
+
+  <div class="card report-card">
+    <div class="report-top"><div><div class="report-title">Excel KPI Pack</div><div class="report-meta">Machine-readable KPI dataset with targets, actuals, verification status, confidence, and notes.</div></div><span class="status green">Ready</span></div>
+    <div><span class="button teal">Export XLSX</span><span class="button outline">Export CSV</span></div>
+    <div class="preview"><h4>Workbook tabs</h4><div class="preview-row"><span>KPI registry</span><b>53 rows</b></div><div class="preview-row"><span>Targets & actuals</span><b>Annual</b></div><div class="preview-row"><span>Verification</span><b>Methods</b></div></div>
+  </div>
+
+  <div class="card report-card">
+    <div class="report-top"><div><div class="report-title">Evidence Annex</div><div class="report-meta">Audit trail linking each KPI to raw data, reports, independent verification, and confidence rating.</div></div><span class="status amber">Partial</span></div>
+    <div><span class="button teal">Generate Annex</span><span class="button outline">View gaps</span></div>
+    <div class="preview"><h4>Evidence coverage</h4><div class="preview-row"><span>Verified KPIs</span><b>81%</b></div><div class="preview-row"><span>Pending evidence</span><b>6 gaps</b></div><div class="preview-row"><span>Confidence ratings</span><b>Yes</b></div></div>
+  </div>
+
+  <div class="card report-card">
+    <div class="report-top"><div><div class="report-title">Government Commitment Report</div><div class="report-meta">Progress tracker for Government commitments needed for closing, disbursement, and Year 2–3 decision gates.</div></div><span class="status amber">Watch</span></div>
+    <div><span class="button teal">Generate PDF</span><span class="button outline">Export table</span></div>
+    <div class="preview"><h4>Commitment status</h4><div class="preview-row"><span>On track</span><b>2</b></div><div class="preview-row"><span>In progress</span><b>4</b></div><div class="preview-row"><span>Delayed</span><b>2</b></div></div>
+  </div>
+</section>
+
+<div class="section"><h2>Automated Report Templates</h2><span class="note">Different audiences need different levels of detail</span></div>
+<section class="card tabs">
+  <input type="radio" name="s5_tabs" id="s5_tab0" checked><label for="s5_tab0">👔 CEO / SVP</label>
+  <input type="radio" name="s5_tabs" id="s5_tab1"><label for="s5_tab1">💰 Donors</label>
+  <input type="radio" name="s5_tabs" id="s5_tab2"><label for="s5_tab2">🏛 Government</label>
+  <input type="radio" name="s5_tabs" id="s5_tab3"><label for="s5_tab3">🔬 Technical Annex</label>
+
+  <div class="tabcontent tabcontent0">
+    <table class="exec-table">
+      <thead><tr><th>Section</th><th>Auto-filled content</th><th>Decision use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Executive recommendation</strong></td><td>Continue / Hold / Reassess based on weighted score and thresholds</td><td>Senior decision</td></tr>
+        <tr><td><strong>Top risks</strong></td><td>Highest likelihood × impact risks from risk register</td><td>Corrective action</td></tr>
+        <tr><td><strong>NTZ readiness</strong></td><td>Gauge score, enabling conditions, and gaps</td><td>Spatial protection decision</td></tr>
+        <tr><td><strong>Next 90 days</strong></td><td>Priority actions generated from red/amber indicators</td><td>Management accountability</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent1">
+    <table class="exec-table">
+      <thead><tr><th>Section</th><th>Auto-filled content</th><th>Donor value</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Investment performance</strong></td><td>Pillar scorecard, trend lines, and funding recommendation</td><td>Assurance</td></tr>
+        <tr><td><strong>Evidence confidence</strong></td><td>Verification status and confidence rating by KPI</td><td>Trust</td></tr>
+        <tr><td><strong>Impact story</strong></td><td>Fishing pressure, fisher benefits, enforcement, and ecological signals</td><td>Narrative</td></tr>
+        <tr><td><strong>Funding ask</strong></td><td>Next tranche, corrective-action investments, and conditions</td><td>Decision clarity</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent2">
+    <table class="exec-table">
+      <thead><tr><th>Section</th><th>Auto-filled content</th><th>Government value</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Commitment tracker</strong></td><td>License reform, enforcement, Managed Access, benefits, reporting</td><td>Accountability</td></tr>
+        <tr><td><strong>Technical support needs</strong></td><td>Gaps where WWF/donors can support implementation</td><td>Problem solving</td></tr>
+        <tr><td><strong>Public transparency</strong></td><td>Annual fisheries status, benefits, and enforcement summary</td><td>Trust building</td></tr>
+        <tr><td><strong>Decision gate</strong></td><td>What is required before any future spatial review</td><td>Predictability</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tabcontent tabcontent3">
+    <table class="exec-table">
+      <thead><tr><th>Section</th><th>Auto-filled content</th><th>Technical value</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Raw KPI registry</strong></td><td>Indicator, target, actual, source, date, owner, verifier</td><td>Auditability</td></tr>
+        <tr><td><strong>Methods</strong></td><td>Sampling methods, assumptions, QA/QC notes</td><td>Scientific credibility</td></tr>
+        <tr><td><strong>Data gaps</strong></td><td>Missing values, uncertainty, and required next data collection</td><td>Adaptive management</td></tr>
+        <tr><td><strong>Attribution notes</strong></td><td>What can and cannot be attributed to PFP implementation</td><td>Factual integrity</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="section"><h2>Reporting Calendar</h2><span class="note">Suggested cadence for leadership, donors, and adaptive management</span></div>
+<section class="calendar">
+  <div class="month"><strong>Quarterly</strong><p>Dashboard refresh, enforcement updates, government commitment tracker, red/amber corrective actions.</p></div>
+  <div class="month"><strong>Semiannual</strong><p>Donor scorecard, fisher benefit update, scenario explorer refresh, verification gap audit.</p></div>
+  <div class="month"><strong>Annual</strong><p>State of Fisheries Report, donor assurance report, risk register update, climate risk review.</p></div>
+  <div class="month"><strong>Biennial</strong><p>Independent stock assessments, ecological monitoring review, Year 2–3 decision gate, NTZ readiness review.</p></div>
+</section>
+
+<div class="section"><h2>Automated Decision Memo Preview</h2><span class="note">Example text generated from current mock dashboard state</span></div>
+<section class="callout">
+  <h2>Recommendation: Continue funding with corrective action; do not trigger NTZ expansion yet.</h2>
+  <p>Belize is making moderate progress across the PFP performance pillars. Fisheries reform, climate resilience, and verification systems are moving in the right direction. However, enforcement, verified fishing pressure reduction, and fisher benefit delivery remain below the high-performance threshold required to consider additional coral reef NTZ expansion. The recommended action is to continue funding, prioritize enforcement and benefit delivery, close verification gaps, and reassess readiness after the next independent review cycle.</p>
+</section>
+
+<div class="section"><h2>Production Build Requirements</h2><span class="note">What this section would need to become a real automated reporting system</span></div>
+<section class="card">
+  <table class="exec-table">
+    <thead><tr><th>Function</th><th>Production requirement</th><th>Owner</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PDF export</strong></td><td>Server-side report generation with branded templates</td><td>WWF / dashboard vendor</td><td><span class="pill green">High</span></td></tr>
+      <tr><td><strong>PPTX export</strong></td><td>Auto-populated slides for executive and donor decks</td><td>WWF / vendor</td><td><span class="pill amber">Medium</span></td></tr>
+      <tr><td><strong>Excel export</strong></td><td>Downloadable KPI registry and annual actuals</td><td>MEL / data team</td><td><span class="pill green">High</span></td></tr>
+      <tr><td><strong>Evidence annex</strong></td><td>Document repository linked to each KPI</td><td>Program team</td><td><span class="pill green">High</span></td></tr>
+      <tr><td><strong>Role-based views</strong></td><td>CEO, donor, government, technical, and public versions</td><td>Governance team</td><td><span class="pill amber">Medium</span></td></tr>
+      <tr><td><strong>Automated narrative</strong></td><td>Rules-based text generation from score thresholds and risk status</td><td>MEL / comms</td><td><span class="pill amber">Medium</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="section"><h2>Executive Bottom Line</h2></div>
+<section class="callout">
+  <h2>Automated reporting turns the dashboard from a monitoring tool into an investment governance system.</h2>
+  <p>For a PFP, the reporting system should not merely describe progress. It should generate decision-ready products that show what changed, how it was verified, what remains at risk, what corrective actions are required, and whether conditions have been met for continued funding or future conservation expansion.</p>
+</section>
+
+</section>
+  </div>
+</div>
+
+<footer>
+  Belize PFP dashboard mockup. All values are illustrative placeholders and should be replaced with verified program data before formal decision-making.
+</footer>
+
+<script>
+document.querySelectorAll('.main-tab').forEach(button => {
+  button.addEventListener('click', () => {
+    const target = button.getAttribute('data-target');
+    document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.main-panel').forEach(p => p.classList.add('hidden'));
+    button.classList.add('active');
+    const panel = document.getElementById(target);
+    if (panel) panel.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// Ensure every main panel has visible content even if imported content changes.
+document.querySelectorAll('.main-panel').forEach((panel, i) => {
+  if (!panel.textContent.trim()) {
+    panel.innerHTML = '<div class="card"><h2>Section ' + (i+1) + '</h2><p class="note">Content placeholder.</p></div>';
+  }
+});
+</script>
+</body>
+</html>
